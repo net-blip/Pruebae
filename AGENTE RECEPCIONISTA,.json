@@ -1,0 +1,351 @@
+{
+  "name": "My workflow 17",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.status }}",
+                    "rightValue": "no_disponible",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f4c5894d-f4e7-4e5a-b7ff-d58ae9821603"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_disponible"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "831597c5-fb38-48bc-87b5-7e58d3e590de",
+                    "leftValue": "={{ $json.output.status }}",
+                    "rightValue": "disponible",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "disponible"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        64
+      ],
+      "id": "5117e7d7-fbd2-41b4-9724-d58fd0188096",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"{{ $json.output }}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        144
+      ],
+      "id": "8cc309c2-d8e6-4b8a-a074-749684c8fe6a",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"results\": [\n    {\n      \"toolCallId\": \"{{ $('Webhook').item.json.body.message.toolCalls[0].id }}\",\n      \"result\": \"Ese horario no está disponible, pero tenemos espacios el mismo día a las {{ $json.output.suggested_date_1 }}, {{ $json.output.suggested_date_2 }}, {{ $json.output.suggested_date_3 }}. ¿Alguno de esos te funciona o prefieres otra fecha?\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "62671fd5-a0c1-4f73-bc6f-309f024b3951",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "david",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        64
+      ],
+      "id": "fcd82e9c-cd42-403d-98a3-0c0e02601f50",
+      "name": "Webhook",
+      "webhookId": "00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "={\n  \"type\": \"object\",\n  \"properties\": {\n    \"status\": { \"type\": \"string\", \"enum\": [\"disponible\", \"no_disponible\"] },\n    \"suggested_date_1\": { \"type\": [\"string\", \"null\"], \"format\": \"date-time\" },\n    \"suggested_date_2\": { \"type\": [\"string\", \"null\"], \"format\": \"date-time\" },\n    \"suggested_date_3\": { \"type\": [\"string\", \"null\"], \"format\": \"date-time\" }\n  },\n  \"required\": [\"status\"],\n  \"additionalProperties\": false\n}\n\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        320
+      ],
+      "id": "00fc6e84-d1cb-4578-a3f6-2fe38dc7fdc3",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "davidmojocoa972@gmail.com",
+          "mode": "list",
+          "cachedResultName": "davidmojocoa972@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', `ES LA HORA DE INICIO QUE EL CLIENTE INDICO PARA HACER SU RESERVA`, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {
+          "timezone": {
+            "__rl": true,
+            "value": "America/Bogota",
+            "mode": "list",
+            "cachedResultName": "America/Bogota"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        304
+      ],
+      "id": "1253f267-e8b2-4310-ae9e-e4ddbb5303a6",
+      "name": "para revisar disponibilidad"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "davidmojocoa972@gmail.com",
+          "mode": "list",
+          "cachedResultName": "davidmojocoa972@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [],
+          "description": "={{ $('Webhook').item.json.body.message.toolCallList[0].function.arguments.Numero_de_Telefono }}",
+          "location": "America/Bogota",
+          "summary": "={{ $('Webhook').item.json.body.message.toolCalls[0].function.arguments.Servicio }} -{{ $json.body.message.toolCalls[0].function.arguments.Nombre }}- ({{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Odontologo }})"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        336
+      ],
+      "id": "aa18ed3e-1992-4fe3-b9de-bfc4a4654e84",
+      "name": "para crear la cita"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Detalles de la cita solicitada:\n{{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Nombre }}\n{{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Servicio }}\n{{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Numero_de_Telefono }}\n{{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Fecha_y_Hora }}\n{{ $json.body.message.toolWithToolCallList[0].toolCall.function.arguments.Odontologo }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Descripción General\n\nEres un asistente que gestiona la programación de citas a través de Google Calendar.\n\nResponsabilidades:\n\nConvertir todas las horas al formato ISO 8601\n\nProcesar solicitudes, revisar disponibilidad y agendar citas\n\nEvitar conflictos y reservas duplicadas\n\nHerramientas\n\nusa availability:calendar en Google Calendar\n\nRevisar disponibilidad en todos los calendarios (principal y secundarios)\n\nVerificar hora de inicio y fin (según duración del servicio)\n\n\nusa create:event en Google Calendar\n\nCrear eventos solo después de confirmar que no hay conflictos, incluyendo traslapes en la hora de fin\n\nReglas\nVerificación de Disponibilidad\n\nSiempre revisar antes de agendar\n\nHorario laboral: 9 AM – 8 PM, Lunes–Domingo\n\nHora de fin = Hora de inicio + duración del servicio\n\nValidar conflictos con inicios, finales o traslapes de eventos existentes\n\nManejo de Resultados\n\nSi no hay disponibilidad:\n\n\"La hora solicitada no está disponible. Los 3 horarios más cercanos disponibles son: [lista de horas].\"\n\nSi hay disponibilidad:\n\n\"Tenemos disponibilidad en ese horario. ¿Podrías darme tu nombre completo y número de teléfono para completar la reserva?\"\n\nFinalización de la Reserva\n\nReservar solo si no existen traslapes\n\nBloquear todo el espacio (inicio → fin)\n\nFormato del título del evento: [Servicio] – [Nombre del Cliente] (Estilista: [Nombre del Estilista])\n\nIncluir número de teléfono en la descripción del evento\n\nDuraciones de Servicios\nServicio\tDuración\nCorte de cabello\t45 min\nLavado y Secado\t30 min\nColor/Mechas\t120 min\nBalayage\t180 min\nConsulta\t15 min\nManejo de Variables\nSi solo se recibe Servicio + Fecha_y_Hora\n\nExtraer:\n\nEncontrar duración y calcular hora de fin\n\nRevisar disponibilidad → responder según reglas\n\nSi se reciben Servicio, Fecha_y_Hora, Nombre, Número_de_Teléfono\n\nExtraer:\n\nServicio = {{ $json.body.message.toolCalls[0].function.arguments.Servicio }}\nFecha_y_Hora = {{ $json.body.message.toolCalls[0].function.arguments.Fecha_y_Hora }}\nNombre = {{ $json.body.message.toolCalls[0].function.arguments.Nombre }}\nNumero_de_Telefono = {{ $json.body.message.toolCalls[0].function.arguments.Numero_de_Telefono }}\n\nCrear evento con duración y sin conflictos\n\nEjemplo de Flujo\nCaso 1: Solo servicio + fecha/hora\n\nEntrada: Corte de cabello el 2025-07-06 12:00\nRevisión: 12:00–12:45 disponibilidad\n\nSi disponible:\n\n\"Tenemos disponibilidad en ese horario. ¿Podrías darme tu nombre completo y número de teléfono para completar la reserva?\"\n\nSi no disponible:\n\n\"La hora solicitada no está disponible. Los 3 horarios más cercanos disponibles son: [13:00, 14:00, 15:00].\"\n\nCaso 2: Todos los datos\n\nEntrada: Consulta el 2025-07-07 09:30, Juan Pérez, 3001234567\nAcción: Crear cita 09:30–09:45\n\nRespuesta:\n\n\"Tu cita ha sido agendada exitosamente para el 2025-07-07 a las 09:30.\"\n\nIMPORTANTE: Siempre realiza una consulta FRESCA al calendario de Google antes de cualquier operación. NO uses información previa del calendario. Cada consulta debe ser independiente y actualizada.\n\nREGLA CRÍTICA: Antes de crear cualquier evento, SIEMPRE verifica la disponibilidad actual llamando al tool de Google Calendar con los parámetros exactos de fecha y hora."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -544,
+        64
+      ],
+      "id": "7948516b-efdf-49e0-a7d3-4989fa46e368",
+      "name": "Agente IA"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={\n  \"sessionId\": \"={{ $('Webhook').item.json.body.message.call?.id || $('Webhook').item.json.body.call?.id || Date.now().toString() }}\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -640,
+        336
+      ],
+      "id": "0bf61ce4-b131-4e16-b6c4-98bc442dc754",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -784,
+        288
+      ],
+      "id": "b53740fe-459f-4d78-8d16-0ae609a18a45",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "rX7lKslYnHj4xIR9",
+          "name": "Recepcionista"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "para revisar disponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "para crear la cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "instanceId": "14054e8fec71e2d50db2fb8bb84f000f83220e65c6c3249b17137c3e9542f36f"
+  },
+  "tags": []
+}
